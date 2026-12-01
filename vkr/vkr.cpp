@@ -1,62 +1,72 @@
+#include <iostream>
 #include <vector>
+#include <windows.h>
 
 using namespace std;
-
-class CashFlow {
-protected:
+// cдача 1, ассоциативная связь
+class Operation {
+    string name;
     int day;
     double amount;
-    bool inflow; //true - поступление, false - выплата
+
 public:
-    CashFlow(int day, double amount, bool inflow) : day(day), amount(amount), inflow(inflow) {
+    Operation(string name, int day, double amount) : name(name), day(day), amount(amount) {
     }
 
-    int getDay() const { return day; }
-    double getAmount() const { return amount; }
-    bool isInflow() const { return inflow; }
+    int getDay() { return day; }
+    double getAmount() { return amount; }
 };
 
-class Income : public CashFlow {
-public:
-    Income(int day, double amount) : CashFlow(day, amount, true) {
-    }
-};
-
-class Payment : public CashFlow {
-public:
-    Payment(int day, double amount) : CashFlow(day, amount, false) {
-    }
-};
-
-class Enterprise {
+class Model {
     double initialBalance;
-    vector<Income> incomes;
-    vector<Payment> payments;
+    int horizon;
+    vector<Operation> operations;
 
 public:
-    Enterprise(double initialBalance) : initialBalance(initialBalance) {
+    Model(double initialBalance, int horizon) : initialBalance(initialBalance), horizon(horizon) {
     }
 
-    void addIncome(int day, double amount) {
-        incomes.push_back(Income(day, amount));
+    void addOperation(string name, int day, double amount) {
+        operations.push_back(Operation(name, day, amount));
     }
 
-    void addPayment(int day, double amount) {
-        payments.push_back(Payment(day, amount));
-    }
-
-    vector<double> calculateDailyBalances(int days) const {
-        vector<double> balances;
+    void printCalendar() {
         double balance = initialBalance;
-        for (int d = 1; d <= days; ++d) {
-            for (const Income &inc: incomes) {
-                if (inc.getDay() == d) balance += inc.getAmount();
-            }
-            for (const Payment &pay: payments) {
-                if (pay.getDay() == d) balance -= pay.getAmount();
-            }
-            balances.push_back(balance);
+        for (int day = 1; day < horizon; day++) {
+            double opening = balance;
+            double income = 0;
+            double outcome = 0;
+            for (Operation operation: operations) {
+                if (operation.getDay() == day) {
+                    if (operation.getAmount() > 0) {
+                        income += operation.getAmount();
+                    }
+                    else outcome -= operation.getAmount();
+                    }
+                }
+            balance = opening + income - outcome;
+
+            cout << "День " << day << " на начало: " << opening
+                 << ", поступления: " << income
+                 << ", выплаты: " << outcome
+                 << ", на конец: " << balance;
+
+            if (balance < 0) cout << "  <- РАЗРЫВ";
+            cout << endl;
         }
-        return balances;
     }
 };
+
+
+int main() {
+        SetConsoleOutputCP(CP_UTF8);
+        SetConsoleCP(CP_UTF8);
+
+        Model model(150000, 5);
+        model.addOperation("Зарплата", 1, -2000);
+        model.addOperation("Аванс", 2, 2000);
+        model.addOperation("Закупка", 3, -5000);
+
+        model.printCalendar();
+        return 0;
+}
