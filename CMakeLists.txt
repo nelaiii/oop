@@ -1,21 +1,20 @@
 cmake_minimum_required(VERSION 3.20)
 project(oop)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Каждая учебная версия содержит собственную функцию main(),
-# поэтому собирается в отдельную программу.
 add_executable(student_task student.cpp)
 add_executable(ball_task Ball.cpp)
 
+# Три версии, которые выполнялись и защищались последовательно.
 add_executable(vkr_version_1 vkr/vkr1.cpp)
 add_executable(vkr_version_2 vkr/vkr2.cpp)
 add_executable(vkr_version_3 vkr/vkr3.cpp)
 
-# Расширенная модель предприятия.
+# Финансовая модель с производственным заказом и рисками.
 add_executable(expanded_model vkr/expanded_model.cpp)
 
-# Дополнительные алгоритмические задачи.
-add_executable(lru_cache algorithms/lru_cache.cpp)
-add_executable(twitter_design algorithms/twitter.cpp)
+# Отдельные алгоритмические задачи.
+add_executable(median_finder algorithms/median_finder.cpp)
+add_executable(word_dictionary algorithms/word_dictionary.cpp)
