@@ -29,6 +29,8 @@ public:
     }
 
     void put(int key, int value) {
+        if (capacity <= 0) return;
+
         auto it = positions.find(key);
 
         if (it != positions.end()) {
