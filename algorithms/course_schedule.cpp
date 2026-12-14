@@ -50,7 +50,7 @@ public:
         }
 
         // Если не удалось добавить все курсы, зависимости образуют цикл.
-        if (order.size() != courseCount) {
+        if (static_cast<int>(order.size()) != courseCount) {
             return {};
         }
 
