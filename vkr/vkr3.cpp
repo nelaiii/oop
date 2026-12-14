@@ -106,14 +106,14 @@ public:
     }
 };
 
-// Абстрактный класс риска                                        // добавлено
+// Абстрактный класс риска
 class Risk {
 public:
     virtual ~Risk() {}
     virtual void apply(Scenario& scenario) = 0;
 };
 
-// Риск повышения стоимости сырья                                 // добавлено
+// Риск повышения стоимости сырья
 class RawMaterialPriceRisk : public Risk {
     double percent;
 
