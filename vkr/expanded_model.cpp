@@ -27,6 +27,17 @@ public:
     double getMaterialPerUnit() const { return materialPerUnit; }
 };
 
+enum class OperationCategory {
+    INCOME,
+    RAW_MATERIAL_PURCHASE,
+    SALARY,
+    TAX,
+    RENT,
+    ADVERTISING,
+    LOAN_PAYMENT,
+    OTHER
+};
+
 class Operation {
 protected:
     int day;
@@ -38,7 +49,7 @@ public:
     virtual ~Operation() {}
     int getDay() const { return day; }
     virtual double getAmount() const { return amount; }
-    virtual string getCategory() const { return ""; }
+    virtual OperationCategory getCategory() const { return OperationCategory::OTHER; }
     virtual void raiseAmount(double percent) { amount *= 1 + percent / 100; }
     void delay(int days) { day += days; }
     virtual Operation* clone() const = 0;
@@ -49,6 +60,7 @@ class Income : public Operation {
 public:
     Income(int day, double amount, string description)
         : Operation(day, amount, description) {}
+    OperationCategory getCategory() const override { return OperationCategory::INCOME; }
     Operation* clone() const override { return new Income(*this); }
     void show() const override {
         cout << "  Поступление (" << description << "): +" << amount << " руб." << endl;
@@ -56,11 +68,11 @@ public:
 };
 
 class Outcome : public Operation {
-    string category;
+    OperationCategory category;
 public:
-    Outcome(int day, double amount, string category)
-        : Operation(day, -amount, category), category(category) {}
-    string getCategory() const override { return category; }
+    Outcome(int day, double amount, OperationCategory category, string description)
+        : Operation(day, -amount, description), category(category) {}
+    OperationCategory getCategory() const override { return category; }
     void raiseAmount(double percent) override { amount *= 1 + percent / 100; }
     Operation* clone() const override { return new Outcome(*this); }
     void show() const override {
@@ -97,9 +109,9 @@ public:
         if (day >= 1 && day <= horizon && amount > 0)
             operations.push_back(new Income(day, amount, description));
     }
-    void addOutcome(int day, double amount, string category) {
+    void addOutcome(int day, double amount, OperationCategory category, string description) {
         if (day >= 1 && day <= horizon && amount > 0)
-            operations.push_back(new Outcome(day, amount, category));
+            operations.push_back(new Outcome(day, amount, category, description));
     }
     vector<Operation*>& getOperations() { return operations; }
     void printCalendar() const {
@@ -132,7 +144,7 @@ public:
         if (quantity <= 0 || productionDay < 1) return;
         double materialCost = quantity * product.getMaterialPerUnit() * product.getMaterial().getPrice();
         double revenue = quantity * product.getSalePrice();
-        scenario.addOutcome(productionDay, materialCost,
+        scenario.addOutcome(productionDay, materialCost, OperationCategory::RAW_MATERIAL_PURCHASE,
                             "Закупка сырья: " + product.getMaterial().getName());
         scenario.addIncome(productionDay + paymentDelay, revenue,
                            "Оплата заказа: " + product.getName());
@@ -151,7 +163,7 @@ public:
     RawMaterialPriceRisk(double percent) : percent(percent) {}
     void apply(Scenario& scenario) override {
         for (Operation* operation : scenario.getOperations()) {
-            if (operation->getCategory().find("Закупка сырья:") == 0)
+            if (operation->getCategory() == OperationCategory::RAW_MATERIAL_PURCHASE)
                 operation->raiseAmount(percent);
         }
     }
