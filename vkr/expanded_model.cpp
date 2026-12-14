@@ -134,13 +134,15 @@ public:
         if (requiredHours > hoursPerDay) return -1;
 
         int day = firstDay;
-        while (hoursPerDay - bookedHours.count(day) * 0 < requiredHours) {
+        while (true) {
             auto it = bookedHours.find(day);
             double busy = (it == bookedHours.end()) ? 0 : it->second;
-            if (hoursPerDay - busy >= requiredHours) return day;
+
+            if (hoursPerDay - busy >= requiredHours) {
+                return day;
+            }
             day++;
         }
-        return day;
     }
 
     void reserve(int day, double hours) {
