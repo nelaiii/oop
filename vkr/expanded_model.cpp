@@ -284,10 +284,18 @@ public:
     void setCompletionDay(int day) { completionDay = day; }
     void setStatus(OrderStatus newStatus) { status = newStatus; }
 
+    string getStatus() const {
+        if (status == ACCEPTED) return "принят";
+        if (status == WAITING_FOR_MATERIALS) return "ожидает сырье";
+        if (status == PLANNED) return "запланирован";
+        return "выполнен";
+    }
+
     void show() const {
         cout << "Заказ №" << id << ": " << product->getName()
              << ", количество: " << quantity
-             << ", покупатель: " << customer->getName() << endl;
+             << ", покупатель: " << customer->getName()
+             << ", статус: " << getStatus() << endl;
     }
 };
 
@@ -298,6 +306,7 @@ class Enterprise {
     Supplier* supplier;
     ProductionResource resource;
     Scenario scenario;
+    vector<ProductionOrder> orders;
     int nextOrderId;
 
 public:
@@ -377,9 +386,19 @@ public:
         scenario.addIncome(paymentDay, product.getSalePrice() * quantity,
                            "Оплата заказа №" + to_string(order.getId()));
 
+        orders.push_back(order);
+
         cout << "  Производство запланировано на день " << productionDay << "." << endl;
         cout << "  Оплата ожидается в день " << paymentDay << "." << endl;
         return true;
+    }
+
+    void showOrders() const {
+        cout << endl << "Заказы предприятия:" << endl;
+        for (const ProductionOrder& order : orders) {
+            order.show();
+            cout << "  Дата выполнения: " << order.getCompletionDay() << endl;
+        }
     }
 
     void showInventory() const {
@@ -418,6 +437,7 @@ int main() {
     enterprise.processOrder(customer, table, 10, 1);
 
     cout << endl;
+    enterprise.showOrders();
     enterprise.showInventory();
     enterprise.showCalendar();
 
