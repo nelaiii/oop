@@ -7,8 +7,11 @@ using namespace std;
 class Material {
     string name;
     double price;
+
 public:
-    Material(string name, double price) : name(name), price(price) {}
+    Material(string name, double price) : name(name), price(price) {
+    }
+
     string getName() const { return name; }
     double getPrice() const { return price; }
 };
@@ -16,14 +19,17 @@ public:
 class Product {
     string name;
     double salePrice;
-    Material* material;
+    Material *material;
     double materialPerUnit;
+
 public:
-    Product(string name, double salePrice, Material& material, double materialPerUnit)
-        : name(name), salePrice(salePrice), material(&material), materialPerUnit(materialPerUnit) {}
+    Product(string name, double salePrice, Material &material, double materialPerUnit)
+        : name(name), salePrice(salePrice), material(&material), materialPerUnit(materialPerUnit) {
+    }
+
     string getName() const { return name; }
     double getSalePrice() const { return salePrice; }
-    Material& getMaterial() const { return *material; }
+    Material &getMaterial() const { return *material; }
     double getMaterialPerUnit() const { return materialPerUnit; }
 };
 
@@ -43,25 +49,35 @@ protected:
     int day;
     double amount;
     string description;
+
 public:
     Operation(int day, double amount, string description)
-        : day(day), amount(amount), description(description) {}
-    virtual ~Operation() {}
+        : day(day), amount(amount), description(description) {
+    }
+
+    virtual ~Operation() {
+    }
+
     int getDay() const { return day; }
     virtual double getAmount() const { return amount; }
     virtual OperationCategory getCategory() const { return OperationCategory::OTHER; }
     virtual void raiseAmount(double percent) { amount *= 1 + percent / 100; }
     void delay(int days) { day += days; }
-    virtual Operation* clone() const = 0;
+
+    virtual Operation *clone() const = 0;
+
     virtual void show() const = 0;
 };
 
 class Income : public Operation {
 public:
     Income(int day, double amount, string description)
-        : Operation(day, amount, description) {}
+        : Operation(day, amount, description) {
+    }
+
     OperationCategory getCategory() const override { return OperationCategory::INCOME; }
-    Operation* clone() const override { return new Income(*this); }
+    Operation *clone() const override { return new Income(*this); }
+
     void show() const override {
         cout << "  Поступление (" << description << "): +" << amount << " руб." << endl;
     }
@@ -69,12 +85,16 @@ public:
 
 class Outcome : public Operation {
     OperationCategory category;
+
 public:
     Outcome(int day, double amount, OperationCategory category, string description)
-        : Operation(day, -amount, description), category(category) {}
+        : Operation(day, -amount, description), category(category) {
+    }
+
     OperationCategory getCategory() const override { return category; }
     void raiseAmount(double percent) override { amount *= 1 + percent / 100; }
-    Operation* clone() const override { return new Outcome(*this); }
+    Operation *clone() const override { return new Outcome(*this); }
+
     void show() const override {
         cout << "  Выплата (" << description << "): " << amount << " руб." << endl;
     }
@@ -83,43 +103,53 @@ public:
 class Scenario {
     double initialBalance;
     int horizon;
-    vector<Operation*> operations;
+    vector<Operation *> operations;
+
     void clear() {
-        for (Operation* operation : operations) delete operation;
+        for (Operation *operation: operations) delete operation;
         operations.clear();
     }
+
 public:
     Scenario(double initialBalance, int horizon)
-        : initialBalance(initialBalance), horizon(horizon) {}
-    Scenario(const Scenario& other)
-        : initialBalance(other.initialBalance), horizon(other.horizon) {
-        for (Operation* operation : other.operations) operations.push_back(operation->clone());
+        : initialBalance(initialBalance), horizon(horizon) {
     }
-    Scenario& operator=(const Scenario& other) {
+
+    Scenario(const Scenario &other)
+        : initialBalance(other.initialBalance), horizon(other.horizon) {
+        for (Operation *operation: other.operations) operations.push_back(operation->clone());
+    }
+
+    Scenario &operator=(const Scenario &other) {
         if (this != &other) {
             clear();
             initialBalance = other.initialBalance;
             horizon = other.horizon;
-            for (Operation* operation : other.operations) operations.push_back(operation->clone());
+            for (Operation *operation: other.operations) operations.push_back(operation->clone());
         }
         return *this;
     }
+
     ~Scenario() { clear(); }
+
     void addIncome(int day, double amount, string description) {
         if (day >= 1 && day <= horizon && amount > 0)
             operations.push_back(new Income(day, amount, description));
     }
+
     void addOutcome(int day, double amount, OperationCategory category, string description) {
         if (day >= 1 && day <= horizon && amount > 0)
             operations.push_back(new Outcome(day, amount, category, description));
     }
-    vector<Operation*>& getOperations() { return operations; }
+
+    vector<Operation *> &getOperations() { return operations; }
+
     void printCalendar() const {
         double balance = initialBalance;
         for (int day = 1; day <= horizon; day++) {
             double change = 0;
             cout << "День " << day << ":" << endl;
-            for (Operation* operation : operations) {
+            for (Operation *operation: operations) {
                 if (operation->getDay() == day) {
                     operation->show();
                     change += operation->getAmount();
@@ -127,7 +157,7 @@ public:
             }
             balance += change;
             cout << "  Остаток на конец дня: " << balance << " руб.";
-            if (balance < 0) cout << " — кассовый разрыв";
+            if (balance < 0) cout << " < кассовый разрыв!";
             cout << endl;
         }
     }
@@ -137,10 +167,13 @@ class ProductionOrder {
     int quantity;
     int productionDay;
     int paymentDelay;
+
 public:
     ProductionOrder(int quantity, int productionDay, int paymentDelay)
-        : quantity(quantity), productionDay(productionDay), paymentDelay(paymentDelay) {}
-    void addToScenario(Scenario& scenario, Product& product) const {
+        : quantity(quantity), productionDay(productionDay), paymentDelay(paymentDelay) {
+    }
+
+    void addToScenario(Scenario &scenario, Product &product) const {
         if (quantity <= 0 || productionDay < 1) return;
         double materialCost = quantity * product.getMaterialPerUnit() * product.getMaterial().getPrice();
         double revenue = quantity * product.getSalePrice();
@@ -153,16 +186,21 @@ public:
 
 class Risk {
 public:
-    virtual ~Risk() {}
-    virtual void apply(Scenario& scenario) = 0;
+    virtual ~Risk() {
+    }
+
+    virtual void apply(Scenario &scenario) = 0;
 };
 
 class RawMaterialPriceRisk : public Risk {
     double percent;
+
 public:
-    RawMaterialPriceRisk(double percent) : percent(percent) {}
-    void apply(Scenario& scenario) override {
-        for (Operation* operation : scenario.getOperations()) {
+    RawMaterialPriceRisk(double percent) : percent(percent) {
+    }
+
+    void apply(Scenario &scenario) override {
+        for (Operation *operation: scenario.getOperations()) {
             if (operation->getCategory() == OperationCategory::RAW_MATERIAL_PURCHASE)
                 operation->raiseAmount(percent);
         }
@@ -171,10 +209,13 @@ public:
 
 class PaymentDelayRisk : public Risk {
     int delayDays;
+
 public:
-    PaymentDelayRisk(int delayDays) : delayDays(delayDays) {}
-    void apply(Scenario& scenario) override {
-        for (Operation* operation : scenario.getOperations()) {
+    PaymentDelayRisk(int delayDays) : delayDays(delayDays) {
+    }
+
+    void apply(Scenario &scenario) override {
+        for (Operation *operation: scenario.getOperations()) {
             if (operation->getAmount() > 0) operation->delay(delayDays);
         }
     }
@@ -210,13 +251,13 @@ int main() {
     priceRisk.apply(priceRiskScenario);
     paymentRisk.apply(delayRiskScenario);
 
-    cout << "=== Базовый сценарий ===" << endl;
+    cout << " Базовый сценарий" << endl;
     base.printCalendar();
 
-    cout << endl << "=== Рост цены сырья на 30% ===" << endl;
+    cout << endl << " Рост цены сырья на 30%" << endl;
     priceRiskScenario.printCalendar();
 
-    cout << endl << "=== Задержка оплаты на 2 дня ===" << endl;
+    cout << endl << " Задержка оплаты на 2 дня" << endl;
     delayRiskScenario.printCalendar();
 
     return 0;
