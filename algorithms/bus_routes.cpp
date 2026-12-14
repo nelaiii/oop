@@ -151,5 +151,13 @@ int main() {
     cout << "Пример 4. Минимальное количество автобусов: "
          << planner.findMinBuses(network, 1, 1) << endl;
 
+    // Пятый пример: для поездки нужны две пересадки, то есть три автобуса.
+    BusNetwork transferNetwork;
+    transferNetwork.addRoute(BusRoute({1, 2}));
+    transferNetwork.addRoute(BusRoute({2, 3}));
+    transferNetwork.addRoute(BusRoute({3, 6}));
+    cout << "Пример 5. Минимальное количество автобусов: "
+         << planner.findMinBuses(transferNetwork, 1, 6) << endl;
+
     return 0;
 }
