@@ -185,25 +185,39 @@ int main() {
     SetConsoleCP(CP_UTF8);
 
     Material wood("Доска", 120);
-    Product table("Стол", 5000, wood, 4);
-    ProductionOrder order(10, 2, 3);
+    Material metalProfile("Металлический профиль", 300);
 
-    Scenario base(10000, 10);
-    order.addToScenario(base, table);
+    Product table("Стол", 5000, wood, 4);
+    Product shelf("Стеллаж", 8000, metalProfile, 6);
+
+    ProductionOrder tableOrder(10, 2, 3);
+    ProductionOrder shelfOrder(5, 4, 4);
+
+    Scenario base(25000, 10);
+
+    base.addOutcome(1, 12000, OperationCategory::SALARY, "Зарплата");
+    base.addOutcome(1, 6000, OperationCategory::RENT, "Аренда");
+
+    tableOrder.addToScenario(base, table);
+    shelfOrder.addToScenario(base, shelf);
 
     Scenario priceRiskScenario = base;
     Scenario delayRiskScenario = base;
 
     RawMaterialPriceRisk priceRisk(30);
     PaymentDelayRisk paymentRisk(2);
+
     priceRisk.apply(priceRiskScenario);
     paymentRisk.apply(delayRiskScenario);
 
-    cout << " Базовый сценарий" << endl;
+    cout << "=== Базовый сценарий ===" << endl;
     base.printCalendar();
-    cout << endl << " Рост цены сырья на 30%" << endl;
+
+    cout << endl << "=== Рост цены сырья на 30% ===" << endl;
     priceRiskScenario.printCalendar();
-    cout << endl << " Задержка оплаты на 2 дня" << endl;
+
+    cout << endl << "=== Задержка оплаты на 2 дня ===" << endl;
     delayRiskScenario.printCalendar();
+
     return 0;
 }
