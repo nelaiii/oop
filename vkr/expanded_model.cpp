@@ -215,6 +215,8 @@ public:
     Scenario(const Scenario&) = delete;
     Scenario& operator=(const Scenario&) = delete;
 
+    int getHorizon() const { return horizon; }
+
     void addIncome(int day, double amount, string description) {
         if (day < 1 || day > horizon || amount <= 0) return;
         operations.push_back(new Income(day, amount, description));
@@ -347,6 +349,12 @@ public:
             return false;
         }
 
+        int paymentDay = customer.getPaymentDay(productionDay);
+        if (paymentDay > scenario.getHorizon()) {
+            cout << "  Заказ не запланирован: оплата выходит за горизонт календаря." << endl;
+            return false;
+        }
+
         // После проверки ограничений отражаем закупку и поступление сырья.
         if (!shortages.empty()) {
             for (const auto& shortage : shortages) {
@@ -366,7 +374,6 @@ public:
         order.setCompletionDay(productionDay);
         order.setStatus(COMPLETED);
 
-        int paymentDay = customer.getPaymentDay(productionDay);
         scenario.addIncome(paymentDay, product.getSalePrice() * quantity,
                            "Оплата заказа №" + to_string(order.getId()));
 
