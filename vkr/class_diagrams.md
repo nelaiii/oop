@@ -127,30 +127,33 @@ classDiagram
 
 ## Расширенная предметная область
 
-Ниже показаны классы, которые добавляются для описания работы предприятия. Эта диаграмма является целевой схемой расширения; после реализации классов ее нужно будет сверить с исходным кодом.
+Диаграмма соответствует классам, которые сейчас находятся в `vkr/expanded_model.cpp`.
 
 ```mermaid
 classDiagram
     class Enterprise {
         -string name
         -Inventory inventory
+        -Supplier* supplier
         -ProductionResource resource
         -Scenario scenario
         -vector~ProductionOrder~ orders
-        +processOrder(customer, product, quantity, day) bool
+        -int nextOrderId
+        +processOrder(customer, product, quantity, orderDay) bool
         +showOrders() void
+        +showInventory() void
+        +showCalendar() void
     }
 
     class Customer {
         -string name
-        -int paymentDelayDays
+        -int paymentDelay
         +getPaymentDay(completionDay) int
     }
 
     class Supplier {
         -string name
         -int deliveryDays
-        -double materialPrice
         +getDeliveryDay(orderDay) int
     }
 
@@ -159,25 +162,28 @@ classDiagram
         -double salePrice
         -double productionHours
         -vector~MaterialNeed~ materials
-        +calculateMaterialNeed(quantity) vector
+        +addMaterial(material, quantity) void
+        +getProductionHours(amount) double
     }
 
     class Material {
         -string name
         -string unit
-        -double purchasePrice
+        -double price
     }
 
     class MaterialNeed {
-        -Material* material
-        -double quantity
+        +Material* material
+        +double quantity
     }
 
     class Inventory {
-        -map~Material*, double~ stock
+        -map~string, double~ stock
+        +add(material, quantity) void
+        +getAmount(material) double
         +hasEnough(material, quantity) bool
-        +receive(material, quantity) void
-        +consume(material, quantity) bool
+        +consume(material, quantity) void
+        +print() void
     }
 
     class ProductionOrder {
@@ -186,42 +192,52 @@ classDiagram
         -Product* product
         -int quantity
         -int orderDay
-        -int dueDay
+        -int completionDay
         -OrderStatus status
-        +getTotalPrice() double
-        +getProductionHours() double
+        +getStatus() string
+        +show() void
     }
 
     class ProductionResource {
+        -string name
         -double hoursPerDay
-        -vector~Reservation~ reservations
-        +findStartDay(hours, fromDay) int
-        +reserve(hours, startDay) bool
+        -map~int, double~ bookedHours
+        +findDay(requiredHours, firstDay) int
+        +reserve(day, hours) void
     }
 
     class Scenario {
         -double initialBalance
         -int horizon
         -vector~Operation*~ operations
-        +addIncome(...) void
-        +addOutcome(...) void
+        +addIncome(day, amount, description) void
+        +addOutcome(day, amount, description) void
         +printCalendar() void
     }
 
-    class Operation
+    class Operation {
+        #int day
+        #double amount
+        #string description
+        +getDay() int
+        +getAmount() double
+        +show() void
+    }
+
     class Income
     class Outcome
 
     Enterprise *-- Inventory
+    Enterprise --> Supplier
     Enterprise *-- ProductionResource
     Enterprise *-- Scenario
     Enterprise o-- "0..*" ProductionOrder
     ProductionOrder --> Customer
     ProductionOrder --> Product
-    Product --> "1..*" MaterialNeed
+    Product *-- "0..*" MaterialNeed
     MaterialNeed --> Material
+    Inventory ..> Material : учитывает по названию
     Supplier ..> Material : поставляет
-    Inventory ..> Material : учитывает остатки
     Operation <|-- Income
     Operation <|-- Outcome
     Scenario o-- "0..*" Operation
@@ -229,11 +245,11 @@ classDiagram
 
 ## Как устроена расширенная модель
 
-1. `ProductionOrder` хранит, кто и что заказал, в каком количестве и к какому сроку.
+1. `ProductionOrder` хранит, кто и что заказал, в каком количестве, а также дату заказа, дату выполнения и статус.
 2. `Product` содержит цену, время изготовления и перечень материалов на одно изделие.
 3. `MaterialNeed` задает расход конкретного материала на изделие.
-4. `Inventory` проверяет наличие сырья, принимает поставку и списывает материалы.
-5. `Supplier` задает срок поставки и цену закупки.
+4. `Inventory` проверяет наличие сырья, учитывает поступление поставки и списывает материалы.
+5. `Supplier` задает срок поставки. Стоимость закупки рассчитывается по цене материалов.
 6. `ProductionResource` проверяет, когда можно выделить время на изготовление заказа.
 7. После планирования и выполнения заказа `Enterprise` добавляет соответствующие денежные операции в `Scenario`.
 
