@@ -190,7 +190,7 @@ int main() {
     Product table("Стол", 5000, wood, 4);
     Product shelf("Стеллаж", 8000, metalProfile, 6);
 
-    ProductionOrder tableOrder(10, 2, 3);
+    ProductionOrder tableOrder(10, 2, 2);
     ProductionOrder shelfOrder(5, 4, 4);
 
     Scenario base(25000, 10);
