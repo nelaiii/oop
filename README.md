@@ -31,7 +31,7 @@
 ## Дополнительные задачи
 
 - [LeetCode 1368 - поиск пути в сетке](algorithms/grid_path.cpp): алгоритм 0-1 BFS.
-- [LeetCode 210 - порядок прохождения курсов](algorithms/course_schedule.cpp): топологическая сортировка.
 - [LeetCode 815 - автобусные маршруты](algorithms/bus_routes.cpp): поиск в ширину по автобусным маршрутам.
+- [LeetCode 3408 - менеджер задач](algorithms/task_manager.cpp): управление задачами с помощью хеш-таблицы и упорядоченного множества.
 
 Описание задач, алгоритмов и сложности находится в [docs/algorithmic-tasks.md](docs/algorithmic-tasks.md)
