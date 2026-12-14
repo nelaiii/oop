@@ -69,7 +69,9 @@ cmake --build build --config Debug
 
 - [Ball.cpp](Ball.cpp) — задача о шариках и коробках.
 - [student.cpp](student.cpp) — задача о студенте и оценках.
-- [Алгоритмические задачи](docs/algorithmic-tasks.md) — описание дополнительных задач на проектирование классов и алгоритмы.
+- [Алгоритмические задачи](docs/algorithmic-tasks.md) — условия, устройство классов и идеи решений.
+- [algorithms/lru_cache.cpp](algorithms/lru_cache.cpp) — LRU Cache.
+- [algorithms/twitter.cpp](algorithms/twitter.cpp) — Design Twitter.
 
 ## Текущий статус и ограничения
 
