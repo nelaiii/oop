@@ -1,0 +1,240 @@
+# Диаграммы классов
+
+В репозитории представлены три версии программы, которые последовательно развивают одну модель. Поэтому для них приведены отдельные небольшие диаграммы. В конце находится общая диаграмма расширенной предметной области.
+
+## Версия 1. Ассоциативная связь
+
+В первой версии класс `Model` содержит список объектов `Operation`. Модель использует операции при расчете платежного календаря.
+
+```mermaid
+classDiagram
+    class Operation {
+        -string name
+        -int day
+        -double amount
+        +getDay() int
+        +getAmount() double
+    }
+
+    class Model {
+        -double initialBalance
+        -int horizon
+        -vector~Operation~ operations
+        +addOperation(name, day, amount) void
+        +printCalendar() void
+    }
+
+    Model "1" o-- "0..*" Operation : хранит
+```
+
+## Версия 2. Наследование
+
+Во второй версии общие данные операции остаются в `Operation`. Поступления и выплаты представлены отдельными наследниками. Это позволяет хранить дополнительные данные и переопределять вывод информации.
+
+```mermaid
+classDiagram
+    class Operation {
+        #string name
+        #int day
+        #double amount
+        +getDay() int
+        +getAmount() double
+        +showInfo() void
+    }
+
+    class Income {
+        -string buyer
+        +getAmount() double
+        +showInfo() void
+    }
+
+    class Outcome {
+        -string category
+        +getAmount() double
+        +showInfo() void
+    }
+
+    class Scenario {
+        -double initialBalance
+        -int horizon
+        -vector~Operation*~ operations
+        +addIncome(...) void
+        +addOutcome(...) void
+        +printCalendar() void
+    }
+
+    Operation <|-- Income
+    Operation <|-- Outcome
+    Scenario o-- "0..*" Operation : хранит
+```
+
+## Версия 3. Полиморфизм
+
+В третьей версии добавляется абстрактный класс `Risk`. Конкретный риск реализует метод `apply` и изменяет подходящие выплаты сценария.
+
+```mermaid
+classDiagram
+    class Operation {
+        #string name
+        #int day
+        #double amount
+        +getDay() int
+        +getAmount() double
+        +getCategory() string
+        +raiseAmount(percent) void
+        +showInfo() void
+    }
+
+    class Income {
+        -string buyer
+        +getAmount() double
+        +showInfo() void
+    }
+
+    class Outcome {
+        -string category
+        +getAmount() double
+        +getCategory() string
+        +showInfo() void
+    }
+
+    class Scenario {
+        -double initialBalance
+        -int horizon
+        -vector~Operation*~ operations
+        +addIncome(...) void
+        +addOutcome(...) void
+        +getOperations() vector
+        +printCalendar() void
+    }
+
+    class Risk {
+        <<abstract>>
+        +apply(Scenario&)*
+    }
+
+    class RawMaterialPriceRisk {
+        -double percent
+        +apply(Scenario&) void
+    }
+
+    Operation <|-- Income
+    Operation <|-- Outcome
+    Scenario o-- "0..*" Operation : хранит
+    Risk <|-- RawMaterialPriceRisk
+    RawMaterialPriceRisk ..> Scenario : изменяет
+```
+
+## Расширенная предметная область
+
+Ниже показаны классы, которые добавляются для описания работы предприятия. Эта диаграмма является целевой схемой расширения; после реализации классов ее нужно будет сверить с исходным кодом.
+
+```mermaid
+classDiagram
+    class Enterprise {
+        -string name
+        -Inventory inventory
+        -ProductionResource resource
+        -Scenario scenario
+        +acceptOrder(ProductionOrder) bool
+        +planOrder(ProductionOrder) bool
+        +completeOrder(ProductionOrder) bool
+    }
+
+    class Customer {
+        -string name
+        -int paymentDelayDays
+        +getPaymentDay(completionDay) int
+    }
+
+    class Supplier {
+        -string name
+        -int deliveryDays
+        -double materialPrice
+        +getDeliveryDay(orderDay) int
+    }
+
+    class Product {
+        -string name
+        -double salePrice
+        -double productionHours
+        -vector~MaterialNeed~ materials
+        +calculateMaterialNeed(quantity) vector
+    }
+
+    class Material {
+        -string name
+        -string unit
+        -double purchasePrice
+    }
+
+    class MaterialNeed {
+        -Material* material
+        -double quantity
+    }
+
+    class Inventory {
+        -map~Material*, double~ stock
+        +hasEnough(material, quantity) bool
+        +receive(material, quantity) void
+        +consume(material, quantity) bool
+    }
+
+    class ProductionOrder {
+        -int id
+        -Customer* customer
+        -Product* product
+        -int quantity
+        -int orderDay
+        -int dueDay
+        -OrderStatus status
+        +getTotalPrice() double
+        +getProductionHours() double
+    }
+
+    class ProductionResource {
+        -double hoursPerDay
+        -vector~Reservation~ reservations
+        +findStartDay(hours, fromDay) int
+        +reserve(hours, startDay) bool
+    }
+
+    class Scenario {
+        -double initialBalance
+        -int horizon
+        -vector~Operation*~ operations
+        +addIncome(...) void
+        +addOutcome(...) void
+        +printCalendar() void
+    }
+
+    class Operation
+    class Income
+    class Outcome
+
+    Enterprise *-- Inventory
+    Enterprise *-- ProductionResource
+    Enterprise *-- Scenario
+    Enterprise o-- "0..*" ProductionOrder
+    ProductionOrder --> Customer
+    ProductionOrder --> Product
+    Product --> "1..*" MaterialNeed
+    MaterialNeed --> Material
+    Supplier --> Material : поставляет
+    Inventory o-- Material : хранит остатки
+    Operation <|-- Income
+    Operation <|-- Outcome
+    Scenario o-- "0..*" Operation
+```
+
+## Как устроена расширенная модель
+
+1. `ProductionOrder` хранит, кто и что заказал, в каком количестве и к какому сроку.
+2. `Product` содержит цену, время изготовления и перечень материалов на одно изделие.
+3. `MaterialNeed` задает расход конкретного материала на изделие.
+4. `Inventory` проверяет наличие сырья, принимает поставку и списывает материалы.
+5. `Supplier` задает срок поставки и цену закупки.
+6. `ProductionResource` проверяет, когда можно выделить время на изготовление заказа.
+7. После планирования и выполнения заказа `Enterprise` добавляет соответствующие денежные операции в `Scenario`.
+
+На первом этапе не нужно вводить отдельные классы для каждой разновидности платежа, склада или оборудования. В диаграмму включены только объекты, которые участвуют в основном процессе выполнения заказа.
