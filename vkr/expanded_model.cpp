@@ -199,11 +199,11 @@ int main() {
     priceRisk.apply(priceRiskScenario);
     paymentRisk.apply(delayRiskScenario);
 
-    cout << "=== Базовый сценарий ===" << endl;
+    cout << " Базовый сценарий" << endl;
     base.printCalendar();
-    cout << endl << "=== Рост цены сырья на 30% ===" << endl;
+    cout << endl << " Рост цены сырья на 30%" << endl;
     priceRiskScenario.printCalendar();
-    cout << endl << "=== Задержка оплаты на 2 дня ===" << endl;
+    cout << endl << " Задержка оплаты на 2 дня" << endl;
     delayRiskScenario.printCalendar();
     return 0;
 }
