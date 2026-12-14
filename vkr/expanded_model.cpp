@@ -76,7 +76,7 @@ public:
     void raiseAmount(double percent) override { amount *= 1 + percent / 100; }
     Operation* clone() const override { return new Outcome(*this); }
     void show() const override {
-        cout << "  Выплата (" << category << "): " << amount << " руб." << endl;
+        cout << "  Выплата (" << description << "): " << amount << " руб." << endl;
     }
 };
 
