@@ -15,6 +15,6 @@ add_executable(vkr_version_3 vkr/vkr3.cpp)
 # Финансовая модель с производственным заказом и рисками.
 add_executable(expanded_model vkr/expanded_model.cpp)
 
-# Более сложные алгоритмические задачи.
-add_executable(lfu_cache algorithms/lfu_cache.cpp)
-add_executable(in_memory_file_system algorithms/in_memory_file_system.cpp)
+# Задачи для творческого рейтинга.
+add_executable(grid_path algorithms/grid_path.cpp)
+add_executable(course_schedule algorithms/course_schedule.cpp)
