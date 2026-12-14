@@ -18,3 +18,4 @@ add_executable(expanded_model vkr/expanded_model.cpp)
 # Задачи для творческого рейтинга
 add_executable(grid_path algorithms/grid_path.cpp)
 add_executable(course_schedule algorithms/course_schedule.cpp)
+add_executable(bus_routes algorithms/bus_routes.cpp)
