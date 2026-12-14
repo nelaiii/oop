@@ -136,9 +136,9 @@ classDiagram
         -Inventory inventory
         -ProductionResource resource
         -Scenario scenario
-        +acceptOrder(ProductionOrder) bool
-        +planOrder(ProductionOrder) bool
-        +completeOrder(ProductionOrder) bool
+        -vector~ProductionOrder~ orders
+        +processOrder(customer, product, quantity, day) bool
+        +showOrders() void
     }
 
     class Customer {
@@ -220,8 +220,8 @@ classDiagram
     ProductionOrder --> Product
     Product --> "1..*" MaterialNeed
     MaterialNeed --> Material
-    Supplier --> Material : поставляет
-    Inventory o-- Material : хранит остатки
+    Supplier ..> Material : поставляет
+    Inventory ..> Material : учитывает остатки
     Operation <|-- Income
     Operation <|-- Outcome
     Scenario o-- "0..*" Operation
@@ -237,4 +237,4 @@ classDiagram
 6. `ProductionResource` проверяет, когда можно выделить время на изготовление заказа.
 7. После планирования и выполнения заказа `Enterprise` добавляет соответствующие денежные операции в `Scenario`.
 
-На первом этапе не нужно вводить отдельные классы для каждой разновидности платежа, склада или оборудования. В диаграмму включены только объекты, которые участвуют в основном процессе выполнения заказа.
+В текущем коде `Enterprise` хранит завершенные заказы в векторе. Каждый заказ ссылается на покупателя и продукцию, которые создаются заранее в `main()` и существуют дольше предприятия. Склад хранит количество материалов по их названию. Поставщик задает срок доставки, а закупочная стоимость рассчитывается по цене самого материала.
