@@ -33,7 +33,7 @@
 
 ## Алгоритмические задачи
 
-- [Find Median from Data Stream — LeetCode 295](algorithms/median_finder.cpp)
-- [Design Add and Search Words — LeetCode 211](algorithms/word_dictionary.cpp)
+- [LFU Cache — LeetCode 460](algorithms/lfu_cache.cpp)
+- [Design In-Memory File System — LeetCode 588](algorithms/in_memory_file_system.cpp)
 
-Каждая задача собирается как отдельная программа, поскольку у нее собственная функция main().
+Обе задачи реализованы отдельными классами и собираются в самостоятельные программы.
