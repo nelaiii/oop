@@ -2,7 +2,7 @@
 
 Для творческого рейтинга выбрала три задачи LeetCode из разных предметных областей. 
 
-## 1. Minimum Cost to Make at Least One Valid Path in a Grid — LeetCode 1368
+## 1. Minimum Cost to Make at Least One Valid Path in a Grid (LeetCode 1368)
 
 Условие: https://leetcode.com/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/
 
@@ -28,7 +28,7 @@
 
 Файл: [grid_path.cpp](../algorithms/grid_path.cpp)
 
-## 2. Design Task Manager — LeetCode 3408
+## 2. Design Task Manager (LeetCode 3408)
 
 Условие: https://leetcode.com/problems/design-task-manager/
 
@@ -51,7 +51,7 @@
 
 Файл: [task_manager.cpp](../algorithms/task_manager.cpp)
 
-## 3. Bus Routes — LeetCode 815
+## 3. Bus Routes (LeetCode 815)
 
 Условие: https://leetcode.com/problems/bus-routes/
 
