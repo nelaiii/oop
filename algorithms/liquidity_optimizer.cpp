@@ -32,8 +32,8 @@ struct RiskScenario {
 
 class LiquidityEvaluator {
 public:
-    // Риск измеряется суммой дефицита денежных средств по дням.
-    // Например, дефицит 1000 рублей в течение трех дней дает 3000 рубле-дней.
+    // риск измеряется суммой дефицита денежных средств по дням
+    // например, дефицит 1000 рублей в течение трех дней дает 3000 рубле-дней
     double calculateRisk(const RiskScenario &scenario) const {
         double balance = scenario.initialBalance;
         double risk = 0;
@@ -71,8 +71,8 @@ public:
     virtual string getName() const = 0;
     virtual double getCost() const = 0;
 
-    // Если includeCost = false, применяется только эффект меры.
-    // Это нужно для оптимистичной оценки в методе ветвей и границ.
+    // если includeCost = false, применяется только эффект меры
+    // это нужно для оптимистичной оценки в методе ветвей и границ
     virtual void apply(RiskScenario &scenario, bool includeCost) const = 0;
 };
 
@@ -219,8 +219,9 @@ class PortfolioOptimizer {
         return evaluator.calculateExpectedRisk(changedScenarios);
     }
 
-    // Нижняя оценка: применяем все еще не рассмотренные меры,
-    // но не учитываем их стоимость. Это заведомо оптимистичный вариант.
+    // нижняя оценка, применяем все еще не рассмотренные меры,
+    // но не учитываем их стоимость
+    // это заведомо оптимистичный вариант
     double calculateLowerBound(
         const vector<const MitigationMeasure *> &selected,
         int nextIndex
@@ -262,21 +263,21 @@ class PortfolioOptimizer {
 
         double lowerBound = calculateLowerBound(selected, index);
 
-        // Даже идеальный результат из оставшихся мер не улучшит ответ.
+        // даже идеальный результат из оставшихся мер не улучшит ответ
         if (lowerBound >= bestRisk - 0.000001) {
             return;
         }
 
         const MitigationMeasure *measure = measures[index];
 
-        // Ветвь, в которой выбираем текущую меру.
+        // ветвь, в которой выбираем текущую меру
         if (currentCost + measure->getCost() <= budget) {
             selected.push_back(measure);
             search(index + 1, currentCost + measure->getCost(), selected);
             selected.pop_back();
         }
 
-        // Ветвь, в которой отказываемся от текущей меры.
+        // ветвь, в которой отказываемся от текущей меры
         search(index + 1, currentCost, selected);
     }
 
@@ -299,8 +300,8 @@ public:
         bestMeasures.clear();
         visitedNodes = 0;
 
-        // Сначала рассматриваем меры с наибольшим самостоятельным эффектом
-        // на единицу стоимости. На точность результата порядок не влияет.
+        // сначала рассматриваем меры с наибольшим самостоятельным эффектом
+        // на единицу стоимости, на точность результата порядок не влияет
         double baseRisk = bestRisk;
         sort(measures.begin(), measures.end(),
              [this, baseRisk](const MitigationMeasure *left,
@@ -390,7 +391,7 @@ int main() {
         makeRawMaterialPriceScenario(base)
     };
 
-    // Вероятности сценариев в сумме равны единице.
+    // вероятности сценариев в сумме равны единице
     scenarios[0].probability = 0.35;
 
     CustomerAdvance advance(40, 2, 700);
