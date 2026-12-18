@@ -32,7 +32,7 @@ public:
 
     void printCalendar() {
         double balance = initialBalance;
-        for (int day = 1; day < horizon; day++) {
+        for (int day = 1; day <= horizon; day++) {
             double opening = balance;
             double income = 0;
             double outcome = 0;
