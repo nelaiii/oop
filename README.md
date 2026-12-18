@@ -5,7 +5,6 @@
 - [Расширенная предметная область](vkr/expanded_domain.md)
 - [Диаграммы классов (1,2,3 и расширенная версии)](vkr/class_diagrams.md)
 - [История проектных решений](vkr/design_decisions.md)
-- [Анализ принципов SOLID](vkr/solid_analysis.md)
 - [Дополнительные алгоритмические задачи](docs/algorithmic-tasks.md)
 
 ## Развитие проекта
