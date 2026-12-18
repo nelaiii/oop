@@ -139,14 +139,13 @@ int main() {
     base.addIncome("Аванс", 2, 2000, "Покупатель 1");
     base.addOutcome(3, 5000, "Закупка сырья");
 
-    cout << "=== Без риска ===" << endl;
+    cout << " Без риска" << endl;
     base.printCalendar();
 
-    Risk* risk = new RawMaterialPriceRisk(50);
-    risk->apply(base);
-    delete risk;
+    RawMaterialPriceRisk risk(50);
+risk.apply(base);
 
-    cout << "=== Рост стоимости сырья на 50% ===" << endl;
+    cout << " Рост стоимости сырья на 50%" << endl;
     base.printCalendar();
     return 0;
 }
