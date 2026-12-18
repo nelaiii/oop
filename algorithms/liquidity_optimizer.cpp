@@ -264,7 +264,7 @@ class PortfolioOptimizer {
         double lowerBound = calculateLowerBound(selected, index);
 
         // даже идеальный результат из оставшихся мер не улучшит ответ
-        if (lowerBound >= bestRisk - 0.000001) {
+        if (lowerBound > bestRisk + 0.000001) {
             return;
         }
 
