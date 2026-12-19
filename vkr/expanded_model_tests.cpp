@@ -101,21 +101,6 @@ void testProductionOrder() {
     assert(scenario.getOperations()[1]->getCategory() == OperationCategory::INCOME);
 }
 
-int main() {
-    testIncomeAndOutcome();
-    testInvalidOperationsAreIgnored();
-    testRawMaterialPriceRisk();
-    testPaymentDelayRisk();
-    testScenarioCopyIsIndependent();
-    testProductionOrder();
-    testProductionOrderRejectsInvalidPaymentDate();
-    testPaymentRiskDoesNotMoveReceiptsBackwards();
-    testPaymentRiskCanMoveReceiptBeyondHorizon();
-
-    cout << "Все тесты пройдены." << endl;
-    return 0;
-}
-
 void testProductionOrderRejectsInvalidPaymentDate() {
     Material material("Доска", 30);
     Product product("Полка", 100, material, 2);
@@ -147,4 +132,19 @@ void testPaymentRiskCanMoveReceiptBeyondHorizon() {
     risk.apply(scenario);
 
     assert(scenario.getOperations()[0]->getDay() == 6);
+}
+
+int main() {
+    testIncomeAndOutcome();
+    testInvalidOperationsAreIgnored();
+    testRawMaterialPriceRisk();
+    testPaymentDelayRisk();
+    testScenarioCopyIsIndependent();
+    testProductionOrder();
+    testProductionOrderRejectsInvalidPaymentDate();
+    testPaymentRiskDoesNotMoveReceiptsBackwards();
+    testPaymentRiskCanMoveReceiptBeyondHorizon();
+
+    cout << "Все тесты пройдены." << endl;
+    return 0;
 }
