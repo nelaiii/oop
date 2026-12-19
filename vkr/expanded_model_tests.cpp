@@ -8,10 +8,10 @@
 using namespace std;
 
 bool closeEnough(double first, double second) {
-    return abs(first - second) < 0.000001;
+    return std::fabs(first - second) < 0.000001;
 }
 
-double balanceAtEndOfDay(const Scenario &scenario, int day, double initialBalance) {
+double balanceAtEndOfDay(Scenario &scenario, int day, double initialBalance) {
     double balance = initialBalance;
 
     for (Operation *operation : scenario.getOperations()) {
