@@ -108,7 +108,43 @@ int main() {
     testPaymentDelayRisk();
     testScenarioCopyIsIndependent();
     testProductionOrder();
+    testProductionOrderRejectsInvalidPaymentDate();
+    testPaymentRiskDoesNotMoveReceiptsBackwards();
+    testPaymentRiskCanMoveReceiptBeyondHorizon();
 
     cout << "Все тесты пройдены." << endl;
     return 0;
+}
+
+void testProductionOrderRejectsInvalidPaymentDate() {
+    Material material("Доска", 30);
+    Product product("Полка", 100, material, 2);
+    Scenario scenario(1000, 5);
+
+    ProductionOrder negativeDelay(2, 2, -1);
+    ProductionOrder paymentAfterHorizon(2, 4, 2);
+
+    assert(!negativeDelay.addToScenario(scenario, product));
+    assert(!paymentAfterHorizon.addToScenario(scenario, product));
+    assert(scenario.getOperations().empty());
+}
+
+void testPaymentRiskDoesNotMoveReceiptsBackwards() {
+    Scenario scenario(1000, 5);
+    scenario.addIncome(2, 200, "Оплата заказа");
+
+    PaymentDelayRisk risk(-2);
+    risk.apply(scenario);
+
+    assert(scenario.getOperations()[0]->getDay() == 2);
+}
+
+void testPaymentRiskCanMoveReceiptBeyondHorizon() {
+    Scenario scenario(1000, 5);
+    scenario.addIncome(4, 200, "Оплата заказа");
+
+    PaymentDelayRisk risk(2);
+    risk.apply(scenario);
+
+    assert(scenario.getOperations()[0]->getDay() == 6);
 }

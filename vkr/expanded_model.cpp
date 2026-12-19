@@ -144,26 +144,36 @@ public:
             operations.push_back(new Outcome(day, amount, category, description));
     }
 
-    vector<Operation *> &getOperations() { return operations; }
+    int getHorizon() const { return horizon; }
+    double getInitialBalance() const { return initialBalance; }
+    const vector<Operation *> &getOperations() const { return operations; }
+};
 
-    void printCalendar() const {
-        double balance = initialBalance;
-        for (int day = 1; day <= horizon; day++) {
-            double change = 0;
-            cout << "День " << day << ":" << endl;
-            for (Operation *operation: operations) {
-                if (operation->getDay() == day) {
-                    operation->show();
-                    change += operation->getAmount();
-                }
+// Выводит платежный календарь, не изменяя сам сценарий.
+void printCalendar(const Scenario &scenario) {
+    double balance = scenario.getInitialBalance();
+    for (int day = 1; day <= scenario.getHorizon(); day++) {
+        double change = 0;
+        cout << "День " << day << ":" << endl;
+        for (Operation *operation: scenario.getOperations()) {
+            if (operation->getDay() == day) {
+                operation->show();
+                change += operation->getAmount();
             }
-            balance += change;
-            cout << "  Остаток на конец дня: " << balance << " руб.";
-            if (balance < 0) cout << " < кассовый разрыв!";
-            cout << endl;
+        }
+        balance += change;
+        cout << "  Остаток на конец дня: " << balance << " руб.";
+        if (balance < 0) cout << " < кассовый разрыв!";
+        cout << endl;
+    }
+
+    for (Operation *operation: scenario.getOperations()) {
+        if (operation->getDay() > scenario.getHorizon()) {
+            cout << "Внимание: операция \"" << operation->getDay()
+                 << "\" находится за пределами периода моделирования." << endl;
         }
     }
-};
+}
 
 class ProductionOrder {
     int quantity;
@@ -175,14 +185,19 @@ public:
         : quantity(quantity), productionDay(productionDay), paymentDelay(paymentDelay) {
     }
 
-    void addToScenario(Scenario &scenario, Product &product) const {
-        if (quantity <= 0 || productionDay < 1) return;
+    bool addToScenario(Scenario &scenario, Product &product) const {
+        int paymentDay = productionDay + paymentDelay;
+        if (quantity <= 0 || productionDay < 1 || productionDay > scenario.getHorizon()
+            || paymentDelay < 0 || paymentDay > scenario.getHorizon()) {
+            return false;
+        }
+
         double materialCost = quantity * product.getMaterialPerUnit() * product.getMaterial().getPrice();
         double revenue = quantity * product.getSalePrice();
         scenario.addOutcome(productionDay, materialCost, OperationCategory::RAW_MATERIAL_PURCHASE,
                             "Закупка сырья: " + product.getMaterial().getName());
-        scenario.addIncome(productionDay + paymentDelay, revenue,
-                           "Оплата заказа: " + product.getName());
+        scenario.addIncome(paymentDay, revenue, "Оплата заказа: " + product.getName());
+        return true;
     }
 };
 
@@ -217,6 +232,7 @@ public:
     }
 
     void apply(Scenario &scenario) override {
+        if (delayDays <= 0) return;
         for (Operation *operation: scenario.getOperations()) {
             if (operation->getAmount() > 0) operation->delay(delayDays);
         }
@@ -255,13 +271,13 @@ int main() {
     paymentRisk.apply(delayRiskScenario);
 
     cout << " Базовый сценарий" << endl;
-    base.printCalendar();
+    base;
 
     cout << endl << " Рост цены сырья на 30%" << endl;
-    priceRiskScenario.printCalendar();
+    priceRiskScenario;
 
     cout << endl << " Задержка оплаты на 2 дня" << endl;
-    delayRiskScenario.printCalendar();
+    delayRiskScenario;
 
     return 0;
 }
