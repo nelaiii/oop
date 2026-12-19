@@ -1,7 +1,9 @@
 #include <iostream>
 #include <vector>
 #include <string>
+#ifndef EXPANDED_MODEL_TESTS
 #include <windows.h>
+#endif
 using namespace std;
 
 class Material {
@@ -221,6 +223,7 @@ public:
     }
 };
 
+#ifndef EXPANDED_MODEL_TESTS
 int main() {
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
@@ -262,3 +265,5 @@ int main() {
 
     return 0;
 }
+
+#endif // EXPANDED_MODEL_TESTS
