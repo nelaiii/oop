@@ -90,6 +90,7 @@ public:
     }
 };
 
+#ifndef ALGORITHM_TEST
 int main() {
     // 1 - вправо, 2 - влево, 3 - вниз, 4 - вверх
     vector<vector<int>> cells = {
@@ -106,3 +107,5 @@ int main() {
 
     return 0;
 }
+
+#endif
