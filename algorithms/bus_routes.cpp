@@ -119,6 +119,7 @@ public:
     }
 };
 
+#ifndef ALGORITHM_TEST
 int main() {
     // 1 пример. нужно доехать на первом автобусе до остановки 7, затем пересесть на второй автобус
     BusNetwork network;
@@ -156,3 +157,5 @@ int main() {
 
     return 0;
 }
+
+#endif
