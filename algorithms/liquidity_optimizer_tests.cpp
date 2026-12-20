@@ -20,7 +20,7 @@ int main() {
     assert(std::abs(evaluator.calculateRisk(scenario) - 200.0) < 0.000001);
 
     // Кредитная линия покрывает дефицит и снижает риск до нуля.
-    CreditLine credit(100, 1, 10);
+    CreditLine credit(110, 1, 10);
     RiskScenario withCredit = scenario;
     credit.apply(withCredit, true);
     assert(std::abs(evaluator.calculateRisk(withCredit) - 0.0) < 0.000001);
