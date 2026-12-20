@@ -110,6 +110,7 @@ public:
     }
 };
 
+#ifndef ALGORITHM_TEST
 int main() {
     // пример из условия (добавление, изменение, выполнение и удаление задач)
     vector<vector<int>> initialTasks = {
@@ -151,3 +152,5 @@ int main() {
 
     return 0;
 }
+
+#endif
