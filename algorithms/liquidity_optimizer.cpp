@@ -380,6 +380,7 @@ RiskScenario makeRawMaterialPriceScenario(const RiskScenario &base) {
     return scenario;
 }
 
+#ifndef ALGORITHM_TEST
 int main() {
     cout << fixed << setprecision(2);
 
@@ -436,3 +437,5 @@ int main() {
 
     return 0;
 }
+
+#endif
