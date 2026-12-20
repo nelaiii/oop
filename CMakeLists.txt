@@ -20,3 +20,19 @@ add_executable(grid_path algorithms/grid_path.cpp)
 add_executable(bus_routes algorithms/bus_routes.cpp)
 add_executable(task_manager algorithms/task_manager.cpp)
 add_executable(liquidity_optimizer algorithms/liquidity_optimizer.cpp)
+
+ 
+# Автоматические тесты алгоритмических задач
+enable_testing()
+
+add_executable(grid_path_tests algorithms/grid_path_tests.cpp)
+add_test(NAME grid_path_tests COMMAND grid_path_tests)
+
+add_executable(task_manager_tests algorithms/task_manager_tests.cpp)
+add_test(NAME task_manager_tests COMMAND task_manager_tests)
+
+add_executable(bus_routes_tests algorithms/bus_routes_tests.cpp)
+add_test(NAME bus_routes_tests COMMAND bus_routes_tests)
+
+add_executable(liquidity_optimizer_tests algorithms/liquidity_optimizer_tests.cpp)
+add_test(NAME liquidity_optimizer_tests COMMAND liquidity_optimizer_tests)
